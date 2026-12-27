@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtual Green Corridor Engine — ICCC DELHI-PILOT v2.5</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #070b14;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #0b1120;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .bg-grid-pattern {
+      background-image: linear-gradient(to right, rgba(6, 182, 212, 0.05) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      touch-action: none;
+    }
+    /* Floating 3D-projected HTML badges */
+    .floating-tag {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      transform: translate(-50%, -100%);
+      will-change: transform, opacity;
+      z-index: 20;
+      transition: opacity 0.15s ease;
+    }
+    .floating-tag-arrow {
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      margin: 0 auto;
+    }
+    @keyframes pulse-fast {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .animate-pulse-fast {
+      animation: pulse-fast 0.75s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- STICKY TOP NAVIGATION -->
+  <header class="sticky top-0 z-50 backdrop-blur-xl bg-[#070b14]/90 border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-bold tracking-tight text-white flex items-center gap-2">
+            ICCC <span class="text-emerald-400">GREEN CORRIDOR</span>
+          </div>
+          <div class="text-[10px] font-mono text-cyan-400 tracking-widest uppercase">DELHI-PILOT v2.5</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a href="#simulator" class="hover:text-cyan-400 transition-colors">Live 3D Simulator</a>
+        <a href="#why-needed" class="hover:text-cyan-400 transition-colors">Why It's Needed</a>
+        <a href="#problems-solved" class="hover:text-cyan-400 transition-colors">Problems Solved</a>
+        <a href="#how-used" class="hover:text-cyan-400 transition-colors">How It Works &amp; Roadmap</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a href="#simulator" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20">
+          Live 3D Demo
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECTION 1: HERO BANNER -->
+  <section id="top" class="relative overflow-hidden bg-grid-pattern pt-10 pb-14 sm:pt-14 sm:pb-16 border-b border-slate-800/70">
+    <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[700px] h-[340px] bg-cyan-500/10 blur-[120px] rounded-full"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="max-w-4xl mx-auto text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-cyan-500/30 text-cyan-300 text-xs font-mono tracking-wider mb-5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          24-HOUR HACKATHON &bull; SMART MOBILITY &bull; DELHI-PILOT v2.5
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
+          Virtual <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-teal-300">Green Corridor</span> Engine
+        </h1>
+
+        <p class="mt-4 text-sm sm:text-lg text-slate-300 leading-relaxed max-w-3xl mx-auto">
+          Software-first emergency traffic signal priority built for real Indian roads &mdash; featuring
+          <span class="text-white font-medium">Dynamic Queue-Flush</span>,
+          <span class="text-white font-medium">Multi-Ambulance Triage</span>,
+          <span class="text-white font-medium">Deadlock Bypass</span>, and
+          <span class="text-white font-medium">Zero-Risk Shadow Mode</span>.
+        </p>
+      </div>
+
+      <!-- 4 KPI Stat Cards -->
+      <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 sm:p-5 hover:border-amber-500/40 transition-colors">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1">Safety Buffer</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-white font-mono">2.5s + 1.5s</div>
+          <div class="text-xs text-slate-400 mt-1">Yellow / All-Red Clearance</div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 sm:p-5 hover:border-emerald-500/40 transition-colors">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-emerald-400 mb-1">Hardware Cost</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-white font-mono">&#8377;0 Pole Mod</div>
+          <div class="text-xs text-slate-400 mt-1">Shadow Mode Advisory Pilot</div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 sm:p-5 hover:border-cyan-500/40 transition-colors">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1">Access Control</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-white font-mono">108 / ERP</div>
+          <div class="text-xs text-slate-400 mt-1">Signed Dispatch Auth Token</div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 sm:p-5 hover:border-rose-500/40 transition-colors">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-rose-400 mb-1">Deadlock Guard</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-white font-mono">4s Deadlock</div>
+          <div class="text-xs text-slate-400 mt-1">Auto-Bypass &amp; Reroute Logic</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: INTERACTIVE 3D JUNCTION VISUALISATION & LIVE LANE AUTHORITY BOARD -->
+  <section id="simulator" class="py-12 sm:py-16 border-b border-slate-800/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Header + FSM Pill -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+        <div>
+          <div class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-1">Interactive 3D Command Dashboard</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">DELHI-PILOT v2.5 &mdash; Live 3D Junction Simulator</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Drag to rotate &bull; Scroll to zoom &bull; Watch live floating badges above ambulances &amp; lanes.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-mono text-slate-400 uppercase">FSM State:</span>
+          <div id="fsm-pill" class="px-3.5 py-1.5 rounded-full font-mono text-xs font-bold tracking-wider bg-slate-800 text-emerald-400 border border-emerald-500/40 flex items-center gap-2 shadow-lg">
+            <span id="fsm-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="fsm-text">NORMAL</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Alert Banner (Shadow / Fail-Safe) -->
+      <div id="mode-banner" class="hidden mb-4 px-4 py-3 rounded-xl border text-xs sm:text-sm font-medium flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span id="mode-banner-dot" class="w-2.5 h-2.5 rounded-full animate-pulse"></span>
+          <span id="mode-banner-text"></span>
+        </div>
+        <span id="mode-banner-tag" class="font-mono text-[11px] uppercase px-2 py-0.5 rounded bg-slate-950/60"></span>
+      </div>
+
+      <!-- MAIN SIMULATOR GRID -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- LEFT/MAIN: 3D VIEWPORT + CONTROLS (8 cols) -->
+        <div class="lg:col-span-8 flex flex-col gap-4">
+          <div class="relative rounded-2xl overflow-hidden border border-slate-800 bg-[#050810] shadow-2xl h-[440px] sm:h-[520px] lg:h-[560px]">
+            <!-- Three.js Canvas Mount -->
+            <div id="three-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+            <!-- 3D-PROJECTED FLOATING HTML LABELS OVERLAY LAYER -->
+            <div id="labels-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-20">
+              <!-- Ambulance A Floating Badge -->
+              <div id="tag-amb-a" class="floating-tag hidden">
+                <div id="tag-amb-a-box" class="px-2.5 py-1 rounded-lg bg-emerald-950/95 border-2 border-emerald-400 text-white font-mono text-[11px] font-bold shadow-[0_0_16px_rgba(16,185,129,0.5)] whitespace-nowrap flex items-center gap-1.5">
+                  <span>&#128657;</span>
+                  <span id="tag-amb-a-text">AMB-A &bull; CARDIAC (95) &bull; PRIORITY</span>
+                </div>
+                <div id="tag-amb-a-arrow" class="floating-tag-arrow border-t-[7px] border-t-emerald-400"></div>
+              </div>
+
+              <!-- Ambulance B Floating Badge -->
+              <div id="tag-amb-b" class="floating-tag hidden">
+                <div id="tag-amb-b-box" class="px-2.5 py-1 rounded-lg bg-amber-950/95 border-2 border-amber-400 text-amber-100 font-mono text-[11px] font-bold shadow-[0_0_16px_rgba(245,158,11,0.5)] whitespace-nowrap flex items-center gap-1.5">
+                  <span>&#128657;</span>
+                  <span id="tag-amb-b-text">AMB-B &bull; TRAUMA (75) &bull; HELD</span>
+                </div>
+                <div id="tag-amb-b-arrow" class="floating-tag-arrow border-t-[7px] border-t-amber-400"></div>
+              </div>
+
+              <!-- East-West Lane Floating Road Badge -->
+              <div id="tag-lane-ew" class="floating-tag">
+                <div id="tag-lane-ew-box" class="px-2.5 py-1 rounded-md bg-slate-900/90 border border-slate-600 text-slate-200 font-mono text-[10px] font-bold shadow-lg whitespace-nowrap">
+                  &#128663; E-W: NORMAL TRAFFIC (NON-EMERGENCY)
+                </div>
+              </div>
+
+              <!-- North-South Lane Floating Road Badge -->
+              <div id="tag-lane-ns" class="floating-tag">
+                <div id="tag-lane-ns-box" class="px-2.5 py-1 rounded-md bg-slate-900/90 border border-slate-600 text-slate-200 font-mono text-[10px] font-bold shadow-lg whitespace-nowrap">
+                  &#128663; N-S: NORMAL TRAFFIC (NON-EMERGENCY)
+                </div>
+              </div>
+
+              <!-- Center Junction Safety Buffer Badge -->
+              <div id="tag-center-buffer" class="floating-tag hidden">
+                <div id="tag-center-buffer-box" class="px-3 py-1.5 rounded-lg bg-amber-950/95 border-2 border-amber-400 text-amber-200 font-mono text-xs font-extrabold shadow-2xl whitespace-nowrap animate-pulse-fast">
+                  &#9888;&#65039; SAFETY BUFFER: 2.5s YELLOW
+                </div>
+              </div>
+            </div>
+
+            <!-- Top-Left: Camera Presets -->
+            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 z-30">
+              <button onclick="setCameraPreset('iso')" class="px-2.5 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-cyan-300 backdrop-blur-md transition">
+                Isometric 3D
+              </button>
+              <button onclick="setCameraPreset('top')" class="px-2.5 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300 backdrop-blur-md transition">
+                Top-Down ICCC Map
+              </button>
+              <button onclick="setCameraPreset('chase')" class="px-2.5 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300 backdrop-blur-md transition">
+                Follow Ambulance
+              </button>
+            </div>
+
+            <!-- Top-Right: Signal Phase Mini-HUD -->
+            <div class="absolute top-3 right-3 bg-slate-950/90 backdrop-blur-md border border-slate-800 rounded-xl px-3 py-2 z-30 text-[11px] font-mono flex items-center gap-3">
+              <div class="flex items-center gap-1.5">
+                <span class="text-slate-400">E-W:</span>
+                <span id="hud-ew-light" class="w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"></span>
+              </div>
+              <div class="w-px h-3 bg-slate-700"></div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-slate-400">N-S:</span>
+                <span id="hud-ns-light" class="w-3 h-3 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"></span>
+              </div>
+              <div class="w-px h-3 bg-slate-700"></div>
+              <div class="text-cyan-400" id="hud-timer">12.0s</div>
+            </div>
+
+            <!-- Bottom: Compact Always-Visible 3D Map Legend Bar -->
+            <div class="absolute bottom-2.5 left-2.5 right-2.5 bg-slate-950/90 backdrop-blur-md border border-slate-800/90 rounded-xl px-3 py-2 z-30 flex flex-wrap items-center justify-center sm:justify-between gap-x-4 gap-y-1 text-[10px] sm:text-[11px] text-slate-300">
+              <span class="flex items-center gap-1.5"><span class="text-sm">&#128657;</span> <strong class="text-white">White Van + Red/Blue Siren</strong> = Ambulance</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-500"></span> Regular Non-Emergency Cars</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400 shadow-[0_0_6px_#10b981]"></span> Emergency Green Corridor</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span> Non-Emergency (Held)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-400"></span> Recovery Flush</span>
+            </div>
+          </div>
+
+          <!-- Scenario Control Deck -->
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-xs font-mono uppercase tracking-wider text-cyan-400 font-bold">Interactive DELHI-PILOT v2.5 Scenarios</h3>
+              <button onclick="resetSimulation()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-mono border border-slate-700 transition">
+                &#8635; Reset to Normal Traffic
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+              <button onclick="runSingleAmbulance()" class="p-3 rounded-xl bg-slate-950 hover:bg-emerald-950/50 border border-slate-800 hover:border-emerald-500/60 text-left transition group">
+                <div class="text-xs font-bold text-emerald-400 group-hover:text-emerald-300">1. Single Ambulance Run</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">108 Token &rarr; Buffer &rarr; E-W Green</div>
+              </button>
+
+              <button onclick="runHeavyQueueDemo()" class="p-3 rounded-xl bg-slate-950 hover:bg-cyan-950/50 border border-slate-800 hover:border-cyan-500/60 text-left transition group">
+                <div class="text-xs font-bold text-cyan-400 group-hover:text-cyan-300">2. Heavy Queue (90%)</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">8 queued cars: Dynamic vs Fixed 100m</div>
+              </button>
+
+              <button onclick="runTriageConflict()" class="p-3 rounded-xl bg-slate-950 hover:bg-amber-950/50 border border-slate-800 hover:border-amber-500/60 text-left transition group">
+                <div class="text-xs font-bold text-amber-400 group-hover:text-amber-300">3. 2-Ambulance Triage</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">AMB-A (East) vs AMB-B (North) clash</div>
+              </button>
+
+              <button onclick="runDeadlockBypass()" class="p-3 rounded-xl bg-slate-950 hover:bg-rose-950/50 border border-slate-800 hover:border-rose-500/60 text-left transition group">
+                <div class="text-xs font-bold text-rose-400 group-hover:text-rose-300">4. Simulate Roadblock</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">&gt;4s stall &rarr; North Bypass (+18s)</div>
+              </button>
+
+              <button onclick="toggleShadowMode()" class="p-3 rounded-xl bg-slate-950 hover:bg-amber-950/40 border border-slate-800 hover:border-amber-500/60 text-left transition group">
+                <div class="text-xs font-bold text-amber-300 flex items-center justify-between">
+                  <span>5. Shadow Mode Pilot</span>
+                  <span id="shadow-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">OFF</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Advisory-only (&#8377;0 pole mod)</div>
+              </button>
+
+              <button onclick="triggerHeartbeatFailsafe()" class="p-3 rounded-xl bg-slate-950 hover:bg-rose-950/40 border border-slate-800 hover:border-rose-500/60 text-left transition group">
+                <div class="text-xs font-bold text-rose-300 flex items-center justify-between">
+                  <span>6. Heartbeat Fail-Safe</span>
+                  <span id="failsafe-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400">ONLINE</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Simulate 4G/5G cloud disconnect</div>
+              </button>
+            </div>
+
+            <!-- Live Sub-Controls: Queue Mode Toggle & Triage Severity Selectors -->
+            <div class="mt-4 pt-4 border-t border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800/80 flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-[10px] font-mono text-slate-400 uppercase">Queue Trigger Logic</div>
+                  <div id="queue-mode-label" class="text-xs font-bold text-emerald-400 mt-0.5">Dynamic Queue-Flush (Early)</div>
+                </div>
+                <button onclick="toggleQueueMode()" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-mono transition">
+                  Switch Mode
+                </button>
+              </div>
+
+              <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-mono text-cyan-400">AMB-A:</span>
+                  <select id="sev-a" onchange="updateTriageLive()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white font-mono focus:outline-none focus:border-cyan-400">
+                    <option value="95" selected>Cardiac (95)</option>
+                    <option value="75">Trauma (75)</option>
+                    <option value="40">Stable (40)</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-mono text-amber-400">AMB-B:</span>
+                  <select id="sev-b" onchange="updateTriageLive()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
+                    <option value="95">Cardiac (95)</option>
+                    <option value="75" selected>Trauma (75)</option>
+                    <option value="40">Stable (40)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: LIVE LANE CONTROL & AUTHORITY BOARD + TELEMETRY (4 cols) -->
+        <div class="lg:col-span-4 flex flex-col gap-4">
+          <!-- DEDICATED LIVE LANE CONTROL & AUTHORITY BOARD -->
+          <div class="rounded-2xl bg-slate-900/95 border border-cyan-500/30 p-4 shadow-xl">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <h3 class="text-xs font-mono uppercase tracking-wider text-white font-bold">Live Lane Control &amp; Authority</h3>
+              </div>
+              <span id="auth-token-pill" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40">108 VERIFIED</span>
+            </div>
+
+            <!-- Active Ambulances List -->
+            <div class="mb-3">
+              <div class="text-[10px] font-mono uppercase text-slate-400 mb-1.5">Active Emergency Vehicles</div>
+              <div id="board-ambulances" class="space-y-1.5 text-xs font-mono">
+                <div class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-400">No active ambulances</div>
+              </div>
+            </div>
+
+            <!-- East-West Corridor Authority Card -->
+            <div id="board-ew-card" class="mb-2.5 p-3 rounded-xl bg-slate-950/90 border border-slate-800 transition-colors">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-white">East-West Corridor</span>
+                <span id="board-ew-status" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">NON-EMERGENCY</span>
+              </div>
+              <div id="board-ew-reason" class="text-[11px] text-slate-400 mt-1.5 leading-snug">
+                Kept NON-EMERGENCY (Normal Local Timer) &mdash; No active emergency token.
+              </div>
+            </div>
+
+            <!-- North-South Corridor Authority Card -->
+            <div id="board-ns-card" class="mb-2.5 p-3 rounded-xl bg-slate-950/90 border border-slate-800 transition-colors">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-white">North-South Corridor</span>
+                <span id="board-ns-status" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">NON-EMERGENCY</span>
+              </div>
+              <div id="board-ns-reason" class="text-[11px] text-slate-400 mt-1.5 leading-snug">
+                Kept NON-EMERGENCY (Normal Local Timer).
+              </div>
+            </div>
+
+            <!-- North Bypass Status -->
+            <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/80 flex items-center justify-between gap-2 text-xs">
+              <span class="text-slate-400 font-medium">North Bypass Lane:</span>
+              <span id="board-bypass-status" class="font-mono text-[11px] font-bold text-slate-400">STANDBY</span>
+            </div>
+          </div>
+
+          <!-- Compact KPI Telemetry Strip (2x2) -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
+              <div class="text-[10px] font-mono text-slate-400 uppercase">Hospital ER ETA</div>
+              <div class="mt-0.5 flex items-baseline gap-1.5">
+                <span id="kpi-eta" class="text-xl font-extrabold font-mono text-white">04:12</span>
+                <span id="kpi-eta-badge" class="hidden text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/40">+18s</span>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
+              <div class="text-[10px] font-mono text-slate-400 uppercase">Delay Saved</div>
+              <div class="mt-0.5 text-xl font-extrabold font-mono text-emerald-400"><span id="kpi-saved">0.0</span>s</div>
+            </div>
+
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
+              <div class="text-[10px] font-mono text-slate-400 uppercase">Cross-Lane Debt</div>
+              <div class="mt-0.5 text-xl font-extrabold font-mono text-amber-400"><span id="kpi-debt">0.0</span>s</div>
+            </div>
+
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
+              <div class="text-[10px] font-mono text-slate-400 uppercase">Queued E-W Cars</div>
+              <div class="mt-0.5 text-xl font-extrabold font-mono text-cyan-400"><span id="kpi-queue">0</span></div>
+            </div>
+          </div>
+
+          <!-- Scrollable Live Event Log -->
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex-1 flex flex-col min-h-[200px] max-h-[260px]">
+            <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                <span class="text-xs font-mono uppercase tracking-wider text-white font-bold">ICCC Telemetry Log</span>
+              </div>
+              <button onclick="clearLog()" class="text-[10px] font-mono text-slate-500 hover:text-slate-300">CLEAR</button>
+            </div>
+            <div id="event-log" class="flex-1 overflow-y-auto custom-scroll space-y-1.5 pr-1 font-mono text-[11px]"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: WHY IT IS NEEDED -->
+  <section id="why-needed" class="py-16 sm:py-20 border-b border-slate-800/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <div class="text-xs font-mono uppercase tracking-widest text-rose-400 mb-2">01 &bull; Problem Statement</div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+          Why It Is Needed &mdash; The Golden Hour Breaks at Indian Junctions
+        </h2>
+        <p class="mt-3 text-slate-400 text-base">
+          Turning a light green isn't enough when 30 cars are trapped ahead or two ambulances collide at one crossing.
+        </p>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-6 hover:border-rose-500/40 transition-all">
+          <div class="text-xs font-mono text-rose-400 font-bold mb-2">01 / SCALABILITY GAP</div>
+          <h3 class="text-lg font-bold text-white mb-2">Routine Emergencies Left Behind</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Manual Green Corridors require traffic police in ICCCs to hold signals by hand &mdash; reserved only for rare organ transports, not daily cardiac or trauma calls.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-6 hover:border-amber-500/40 transition-all">
+          <div class="text-xs font-mono text-amber-400 font-bold mb-2">02 / STATIC TIMING</div>
+          <h3 class="text-lg font-bold text-white mb-2">Static Distance Triggers Fail</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Standard 100m&ndash;200m pre-emption turns a signal green too late during peak congestion. Cars queued at the stop line physically trap the ambulance.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-6 hover:border-cyan-500/40 transition-all">
+          <div class="text-xs font-mono text-cyan-400 font-bold mb-2">03 / ENVIRONMENT</div>
+          <h3 class="text-lg font-bold text-white mb-2">Sensors Break on Indian Roads</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Audio siren detectors get fooled by loud truck/bus horns and building echoes; CCTV/YOLO cameras fail in smog, rain, or when blocked by large vehicles.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-6 hover:border-purple-500/40 transition-all">
+          <div class="text-xs font-mono text-purple-400 font-bold mb-2">04 / ADOPTION BARRIER</div>
+          <h3 class="text-lg font-bold text-white mb-2">Secondary Gridlock &amp; Liability</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Blindly holding one lane green creates massive cross-traffic jams and collision risks. Authorities won't hand over live poles without proven fail-safes.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: WHAT PROBLEMS IT SOLVES -->
+  <section id="problems-solved" class="py-16 sm:py-20 border-b border-slate-800/70 bg-slate-950/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <div class="text-xs font-mono uppercase tracking-widest text-emerald-400 mb-2">02 &bull; Core Innovations</div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+          What Problems It Solves &mdash; Six Core Differentiators
+        </h2>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 hover:border-emerald-500/40 transition">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono font-bold flex items-center justify-center mb-3">01</div>
+          <h3 class="text-lg font-bold text-white mb-1.5">Dynamic Queue-Flush</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Calculates pre-emption lead distance dynamically from queued cars ahead so traffic clears before the ambulance reaches the stop line.</p>
+        </div>
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 hover:border-cyan-500/40 transition">
+          <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 font-mono font-bold flex items-center justify-center mb-3">02</div>
+          <h3 class="text-lg font-bold text-white mb-1.5">2-Ambulance Triage</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Resolves perpendicular conflicts (AMB-A vs AMB-B) using patient severity (Cardiac 95 / Trauma 75 / Stable 40) + live distance.</p>
+        </div>
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 hover:border-amber-500/40 transition">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 font-mono font-bold flex items-center justify-center mb-3">03</div>
+          <h3 class="text-lg font-bold text-white mb-1.5">Safety Clearance Buffers</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Enforces mandatory 2.5s Yellow + 1.5s pulsing All-Red clearance before flipping any axis &mdash; eliminating T-bone collision risks.</p>
+        </div>
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 hover:border-teal-500/40 transition">
+          <div class="w-9 h-9 rounded-xl bg-teal-500/15 border border-teal-500/30 text-teal-400 font-mono font-bold flex items-center justify-center mb-3">04</div>
+          <h3 class="text-lg font-bold text-white mb-1.5">Post-Passage Recovery</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Tracks cross-traffic waiting debt during pre-emption and awards bonus green seconds to starved lanes after passage.</p>
+        </div>
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 hover:border-rose-500/40 transition">
+          <div class="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 font-mono font-bold flex items-center justify-center mb-3">05</div>
+          <h3 class="text-lg font-bold text-white mb-1.5">Deadlock &amp; Smart Bypass</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">If stalled on GREEN &gt;4s (roadblock/breakdown), releases the signal lock immediately and reroutes via North Bypass (+18s ETA).</p>
+        </div>
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 hover:border-amber-400/40 transition">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono font-bold flex items-center justify-center mb-3">06</div>
+          <h3 class="text-lg font-bold text-white mb-1.5">Shadow Advisory Mode</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Runs alongside live signals without touching relays &mdash; logging recommended switches and delay saved for safe 30-day pilots.</p>
+        </div>
+      </div>
+
+      <!-- Comparison Table -->
+      <div class="mt-12 overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/80">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 bg-slate-950/80 text-xs font-mono uppercase tracking-wider text-slate-400">
+              <th class="py-3.5 px-5">Capability</th>
+              <th class="py-3.5 px-5">Typical Prototype</th>
+              <th class="py-3.5 px-5 text-emerald-400">Our Engine (DELHI-PILOT v2.5)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/70">
+            <tr class="hover:bg-slate-800/30"><td class="py-3 px-5 font-semibold text-white">Trigger Logic</td><td class="py-3 px-5 text-slate-400">Fixed 100m&ndash;200m RFID/GPS radius</td><td class="py-3 px-5 text-emerald-300">&#10003; Dynamic Queue-Flush scaled by live cars ahead</td></tr>
+            <tr class="hover:bg-slate-800/30"><td class="py-3 px-5 font-semibold text-white">Multi-Ambulance Clash</td><td class="py-3 px-5 text-slate-400">Not handled (first-come or freeze)</td><td class="py-3 px-5 text-emerald-300">&#10003; Live Triage Arbitration (Severity score + ETA)</td></tr>
+            <tr class="hover:bg-slate-800/30"><td class="py-3 px-5 font-semibold text-white">Signal Transition</td><td class="py-3 px-5 text-slate-400">Instant Red &rarr; Green flip (crash risk)</td><td class="py-3 px-5 text-emerald-300">&#10003; Mandatory 2.5s Yellow + 1.5s All-Red buffer</td></tr>
+            <tr class="hover:bg-slate-800/30"><td class="py-3 px-5 font-semibold text-white">Post-Passage Traffic</td><td class="py-3 px-5 text-slate-400">Abrupt reset &rarr; ripple gridlock</td><td class="py-3 px-5 text-emerald-300">&#10003; Recovery Mode flushes starved cross-lane debt</td></tr>
+            <tr class="hover:bg-slate-800/30"><td class="py-3 px-5 font-semibold text-white">Blocked Corridor</td><td class="py-3 px-5 text-slate-400">Holds green forever on empty stall</td><td class="py-3 px-5 text-emerald-300">&#10003; Deadlock detection (&gt;4s stall) &rarr; Auto-Bypass</td></tr>
+            <tr class="hover:bg-slate-800/30"><td class="py-3 px-5 font-semibold text-white">Security &amp; Spoofing</td><td class="py-3 px-5 text-slate-400">Unauthenticated button / app trigger</td><td class="py-3 px-5 text-emerald-300">&#10003; Hospital / 108 signed dispatch token only</td></tr>
+            <tr class="hover:bg-slate-800/30"><td class="py-3 px-5 font-semibold text-white">Network Failure</td><td class="py-3 px-5 text-slate-400">Freezes signal or drops state</td><td class="py-3 px-5 text-emerald-300">&#10003; Heartbeat Fail-Safe reverts to local timer</td></tr>
+            <tr class="hover:bg-slate-800/30"><td class="py-3 px-5 font-semibold text-white">City Deployment</td><td class="py-3 px-5 text-slate-400">Requires new pole hardware upfront</td><td class="py-3 px-5 text-emerald-300">&#10003; Shadow Mode advisory pilot (&#8377;0 pole mod)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: HOW IT WORKS & ROADMAP -->
+  <section id="how-used" class="py-16 sm:py-20 border-b border-slate-800/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <div class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">03 &bull; Architecture &amp; Rollout</div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">How It Works &amp; 4-Phase Rollout</h2>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5">
+          <div class="text-xs font-mono text-cyan-400 font-bold mb-1.5">STEP 1 &bull; DISPATCH</div>
+          <h3 class="text-base font-bold text-white mb-1.5">108 / Hospital ERP</h3>
+          <p class="text-sm text-slate-400">Issues digitally signed trip token + severity score. Zero public driver self-trigger.</p>
+        </div>
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5">
+          <div class="text-xs font-mono text-emerald-400 font-bold mb-1.5">STEP 2 &bull; CORE ENGINE</div>
+          <h3 class="text-base font-bold text-white mb-1.5">Cloud Routing &amp; FSM</h3>
+          <p class="text-sm text-slate-400">Computes Dynamic Queue-Flush, Triage arbitration, and &gt;4s Deadlock detection.</p>
+        </div>
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5">
+          <div class="text-xs font-mono text-amber-400 font-bold mb-1.5">STEP 3 &bull; ICCC LAYER</div>
+          <h3 class="text-base font-bold text-white mb-1.5">Shadow / Live API</h3>
+          <p class="text-sm text-slate-400">Outputs advisory logs in Shadow Mode or safe Yellow &rarr; All-Red &rarr; Green commands.</p>
+        </div>
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5">
+          <div class="text-xs font-mono text-rose-400 font-bold mb-1.5">STEP 4 &bull; FAIL-SAFE</div>
+          <h3 class="text-base font-bold text-white mb-1.5">Junction Heartbeat</h3>
+          <p class="text-sm text-slate-400">Continuous cloud heartbeat check. On 4G/5G drop, reverts cleanly to local fixed timer.</p>
+        </div>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="rounded-2xl bg-slate-950/80 border border-emerald-500/40 p-5">
+          <div class="text-xs font-mono text-emerald-400 font-bold">PHASE 1 &bull; DAYS 1&ndash;2</div>
+          <h4 class="text-base font-bold text-white mt-1 mb-1.5">Hackathon Prototype</h4>
+          <p class="text-sm text-slate-400">DELHI-PILOT v2.5 3D simulator + companion driver trigger app.</p>
+        </div>
+        <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-5">
+          <div class="text-xs font-mono text-cyan-400 font-bold">PHASE 2 &bull; MONTH 1</div>
+          <h4 class="text-base font-bold text-white mt-1 mb-1.5">30-Day Shadow Pilot</h4>
+          <p class="text-sm text-slate-400">&#8377;0 hardware mod. Advisory logging beside 1 busy hospital corridor.</p>
+        </div>
+        <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-5">
+          <div class="text-xs font-mono text-amber-400 font-bold">PHASE 3 &bull; MONTHS 2&ndash;4</div>
+          <h4 class="text-base font-bold text-white mt-1 mb-1.5">Controlled Live API</h4>
+          <p class="text-sm text-slate-400">Authenticated 108 tokens on 2&ndash;3 junctions with heartbeat fail-safes.</p>
+        </div>
+        <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-5">
+          <div class="text-xs font-mono text-purple-400 font-bold">PHASE 4 &bull; MONTH 6+</div>
+          <h4 class="text-base font-bold text-white mt-1 mb-1.5">Citywide Scale</h4>
+          <p class="text-sm text-slate-400">Multi-junction pre-emption, ER pre-alerts &amp; navigation broadcasts.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="py-10 bg-[#050810] text-center">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-lg font-bold text-white">"Every Second Saved Protects the Golden Hour"</div>
+      <div class="mt-1.5 text-xs sm:text-sm text-slate-400 font-mono">
+        Virtual Green Corridor Engine (ICCC DELHI-PILOT v2.5) &bull; Presented by <span class="text-cyan-400">Akhil Yadav &amp; Manav</span> (B.Tech CSE)
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- THREE.JS 3D JUNCTION SIMULATOR & LIVE LANE AUTHORITY ENGINE             -->
+  <!-- ======================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. GLOBAL SIMULATION STATE
+    // -------------------------------------------------------------------------
+    const SIM = {
+      fsm: 'NORMAL', // NORMAL | BUFFER_YELLOW | BUFFER_ALLRED | PREEMPT | RECOVERY | DEADLOCK_BYPASS | FAILSAFE_LOCAL | SHADOW_ADVISORY
+      ewLight: 'GREEN',
+      nsLight: 'RED',
+      phaseTimer: 12.0,
+      bufferTimer: 0,
+      pendingAxis: null,
+      recoveryAxis: null,
+
+      // Lane Authority & Reasons
+      ewRole: 'NON-EMERGENCY', // EMERGENCY | NON-EMERGENCY | HELD | RECOVERY
+      nsRole: 'NON-EMERGENCY',
+      ewReason: 'Kept NON-EMERGENCY (Normal Local Timer) — No active emergency token.',
+      nsReason: 'Kept NON-EMERGENCY (Normal Local Timer) — No active emergency token.',
+      activeTokenId: 'NONE',
+
+      // Modes
+      shadowMode: false,
+      failsafeOffline: false,
+      dynamicQueueFlush: true,
+
+      // KPIs
+      baseEtaSec: 252,
+      bypassPenalty: false,
+      delaySaved: 0.0,
+      crossDebt: 0.0,
+
+      // Deadlock
+      roadblockActive: false,
+      stallTimer: 0.0,
+      bypassTriggered: false,
+
+      // Triage
+      triageActive: false,
+      sevA: 95,
+      sevB: 75,
+      triageWinner: null,
+
+      // 3D Entities
+      cars: [],
+      ambA: null,
+      ambB: null,
+      barricadeGroup: null,
+      corridorEW: null,
+      corridorNS: null,
+      chevronsEW: [],
+      chevronsNS: [],
+      stopGlowEW: null,
+      stopGlowNS: null,
+      centerHazardMesh: null,
+    };
+
+    const SEV_LABELS = { 95: 'CARDIAC (95)', 75: 'TRAUMA (75)', 40: 'STABLE (40)' };
+
+    // -------------------------------------------------------------------------
+    // 2. LOGGING & HUD UPDATES
+    // -------------------------------------------------------------------------
+    function logEvent(msg, type = 'info') {
+      const logEl = document.getElementById('event-log');
+      if (!logEl) return;
+      const ts = new Date().toTimeString().split(' ')[0];
+      const colors = {
+        info: 'text-cyan-300 border-cyan-500/30 bg-cyan-950/20',
+        success: 'text-emerald-300 border-emerald-500/30 bg-emerald-950/20',
+        warn: 'text-amber-300 border-amber-500/30 bg-amber-950/20',
+        danger: 'text-rose-300 border-rose-500/30 bg-rose-950/25',
+      };
+      const item = document.createElement('div');
+      item.className = `px-2.5 py-1.5 rounded-lg border ${colors[type] || colors.info}`;
+      item.innerHTML = `<span class="text-slate-500 mr-1.5">[${ts}]</span>${msg}`;
+      logEl.prepend(item);
+      if (logEl.children.length > 35) logEl.removeChild(logEl.lastChild);
+    }
+
+    function clearLog() {
+      document.getElementById('event-log').innerHTML = '';
+      logEvent('ICCC Telemetry Log cleared.', 'info');
+    }
+
+    function updateFSMBadge(stateName) {
+      SIM.fsm = stateName;
+      const pill = document.getElementById('fsm-pill');
+      const dot = document.getElementById('fsm-dot');
+      const text = document.getElementById('fsm-text');
+
+      const map = {
+        NORMAL: { label: 'NORMAL', cls: 'bg-slate-800 text-emerald-400 border-emerald-500/40', dot: 'bg-emerald-400' },
+        BUFFER_YELLOW: { label: 'BUFFER (YELLOW 2.5s)', cls: 'bg-amber-950/80 text-amber-300 border-amber-500/60', dot: 'bg-amber-400 animate-pulse-fast' },
+        BUFFER_ALLRED: { label: 'BUFFER (ALL-RED 1.5s)', cls: 'bg-rose-950/90 text-rose-300 border-rose-500/70', dot: 'bg-rose-500 animate-pulse-fast' },
+        PREEMPT: { label: 'PREEMPT (GREEN CORRIDOR)', cls: 'bg-emerald-950/90 text-emerald-300 border-emerald-400/70', dot: 'bg-emerald-400 animate-pulse' },
+        RECOVERY: { label: 'RECOVERY (DEBT FLUSH)', cls: 'bg-cyan-950/90 text-cyan-300 border-cyan-400/70', dot: 'bg-cyan-400 animate-pulse' },
+        DEADLOCK_BYPASS: { label: 'DEADLOCK BYPASS', cls: 'bg-rose-950/90 text-rose-300 border-rose-500', dot: 'bg-rose-500 animate-pulse-fast' },
+        FAILSAFE_LOCAL: { label: 'FAIL-SAFE LOCAL', cls: 'bg-rose-950/80 text-rose-300 border-rose-500/60', dot: 'bg-rose-400' },
+        SHADOW_ADVISORY: { label: 'SHADOW ADVISORY', cls: 'bg-amber-950/80 text-amber-300 border-amber-500/60', dot: 'bg-amber-400 animate-pulse' },
+      };
+
+      const cfg = map[stateName] || map.NORMAL;
+      pill.className = `px-3.5 py-1.5 rounded-full font-mono text-xs font-bold tracking-wider border flex items-center gap-2 shadow-lg transition-all ${cfg.cls}`;
+      dot.className = `w-2 h-2 rounded-full ${cfg.dot}`;
+      text.textContent = cfg.label;
+    }
+
+    function updateAuthorityBoard() {
+      // Token pill
+      const tokenPill = document.getElementById('auth-token-pill');
+      if (SIM.activeTokenId !== 'NONE') {
+        tokenPill.textContent = `108 VERIFIED (${SIM.activeTokenId})`;
+        tokenPill.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40';
+      } else {
+        tokenPill.textContent = 'NO ACTIVE TOKEN';
+        tokenPill.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+      }
+
+      // Active Ambulances List
+      const ambListEl = document.getElementById('board-ambulances');
+      let ambHTML = '';
+      if (SIM.ambA) {
+        const status = SIM.ambA.bypassing ? 'REROUTING BYPASS' : (SIM.ewRole === 'EMERGENCY' ? 'PRIORITY GREEN' : 'HOLDING');
+        const cls = SIM.ambA.bypassing ? 'border-cyan-500/50 text-cyan-300 bg-cyan-950/30' : (SIM.ewRole === 'EMERGENCY' ? 'border-emerald-500/50 text-emerald-300 bg-emerald-950/30' : 'border-amber-500/50 text-amber-300 bg-amber-950/30');
+        ambHTML += `<div class="px-2.5 py-1.5 rounded-lg border ${cls} flex justify-between items-center">
+          <span>&#128657; AMB-A (East) &bull; ${SEV_LABELS[SIM.sevA]}</span>
+          <span class="font-bold text-[10px]">${status}</span>
+        </div>`;
+      }
+      if (SIM.ambB) {
+        const status = SIM.nsRole === 'EMERGENCY' ? 'PRIORITY GREEN' : 'HELD BY TRIAGE';
+        const cls = SIM.nsRole === 'EMERGENCY' ? 'border-emerald-500/50 text-emerald-300 bg-emerald-950/30' : 'border-amber-500/50 text-amber-300 bg-amber-950/30';
+        ambHTML += `<div class="px-2.5 py-1.5 rounded-lg border ${cls} flex justify-between items-center">
+          <span>&#128657; AMB-B (North) &bull; ${SEV_LABELS[SIM.sevB]}</span>
+          <span class="font-bold text-[10px]">${status}</span>
+        </div>`;
+      }
+      if (!ambHTML) {
+        ambHTML = `<div class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-500">None active &mdash; Normal city traffic</div>`;
+      }
+      ambListEl.innerHTML = ambHTML;
+
+      // Helper for lane cards
+      const applyLaneCard = (prefix, role, reason) => {
+        const card = document.getElementById(`board-${prefix}-card`);
+        const badge = document.getElementById(`board-${prefix}-status`);
+        const reasonEl = document.getElementById(`board-${prefix}-reason`);
+        reasonEl.textContent = reason;
+
+        if (role === 'EMERGENCY') {
+          card.className = 'mb-2.5 p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/50 transition-colors';
+          badge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/50';
+          badge.textContent = 'EMERGENCY PRIORITY';
+        } else if (role === 'HELD') {
+          card.className = 'mb-2.5 p-3 rounded-xl bg-rose-950/25 border border-rose-500/40 transition-colors';
+          badge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/50';
+          badge.textContent = 'NON-EMERGENCY (HELD)';
+        } else if (role === 'RECOVERY') {
+          card.className = 'mb-2.5 p-3 rounded-xl bg-cyan-950/30 border border-cyan-500/50 transition-colors';
+          badge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/50';
+          badge.textContent = 'RECOVERY BONUS';
+        } else {
+          card.className = 'mb-2.5 p-3 rounded-xl bg-slate-950/90 border border-slate-800 transition-colors';
+          badge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300';
+          badge.textContent = 'NON-EMERGENCY (NORMAL)';
+        }
+      };
+
+      applyLaneCard('ew', SIM.ewRole, SIM.ewReason);
+      applyLaneCard('ns', SIM.nsRole, SIM.nsReason);
+
+      const bypassEl = document.getElementById('board-bypass-status');
+      if (SIM.bypassTriggered) {
+        bypassEl.textContent = 'ACTIVE REROUTE (+18s ETA)';
+        bypassEl.className = 'font-mono text-[11px] font-bold text-cyan-400 animate-pulse';
+      } else {
+        bypassEl.textContent = 'STANDBY';
+        bypassEl.className = 'font-mono text-[11px] font-bold text-slate-500';
+      }
+    }
+
+    function updateHUD() {
+      const totalSec = SIM.baseEtaSec + (SIM.bypassPenalty ? 18 : 0);
+      const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const secs = String(Math.floor(totalSec % 60)).padStart(2, '0');
+      document.getElementById('kpi-eta').textContent = `${mins}:${secs}`;
+      document.getElementById('kpi-eta-badge').classList.toggle('hidden', !SIM.bypassPenalty);
+      document.getElementById('kpi-saved').textContent = SIM.delaySaved.toFixed(1);
+      document.getElementById('kpi-debt').textContent = SIM.crossDebt.toFixed(1);
+
+      const qCount = SIM.cars.filter(c => c.axis === 'EW' && c.mesh.position.x < -8 && c.mesh.position.x > -48).length;
+      document.getElementById('kpi-queue').textContent = qCount;
+
+      const lightColor = (l) => l === 'GREEN' ? 'bg-emerald-400 shadow-[0_0_8px_#10b981]' : (l === 'YELLOW' ? 'bg-amber-400 shadow-[0_0_8px_#f59e0b]' : 'bg-rose-500 shadow-[0_0_8px_#f43f5e]');
+      document.getElementById('hud-ew-light').className = `w-3 h-3 rounded-full ${lightColor(SIM.ewLight)}`;
+      document.getElementById('hud-ns-light').className = `w-3 h-3 rounded-full ${lightColor(SIM.nsLight)}`;
+      document.getElementById('hud-timer').textContent = `${Math.max(0, SIM.phaseTimer).toFixed(1)}s`;
+
+      updateAuthorityBoard();
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. THREE.JS 3D SCENE SETUP
+    // -------------------------------------------------------------------------
+    let scene, camera, renderer;
+    let signalMeshes = { EW: [], NS: [] };
+
+    const camState = {
+      target: new THREE.Vector3(0, 0, 0),
+      theta: Math.PI * 0.27,
+      phi: Math.PI * 0.31,
+      radius: 54,
+      desiredTheta: Math.PI * 0.27,
+      desiredPhi: Math.PI * 0.31,
+      desiredRadius: 54,
+      desiredTarget: new THREE.Vector3(0, 0, 0),
+      isDragging: false,
+      prevX: 0,
+      prevY: 0,
+      chaseMode: false,
+    };
+
+    function initThree() {
+      const container = document.getElementById('three-container');
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x060a13);
+      scene.fog = new THREE.FogExp2(0x060a13, 0.008);
+
+      camera = new THREE.PerspectiveCamera(45, w / h, 0.5, 300);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      // Lighting
+      scene.add(new THREE.AmbientLight(0x94a3b8, 0.7));
+      const dirLight = new THREE.DirectionalLight(0xe0f2fe, 0.95);
+      dirLight.position.set(35, 65, 30);
+      scene.add(dirLight);
+
+      const cyanRim = new THREE.PointLight(0x06b6d4, 0.7, 90);
+      cyanRim.position.set(-25, 18, -25);
+      scene.add(cyanRim);
+
+      buildEnvironment();
+      buildTrafficSignals();
+      buildRoadblock();
+      setupCameraControls(container);
+
+      window.addEventListener('resize', onWindowResize);
+      logEvent('ICCC DELHI-PILOT v2.5 3D Engine initialized. Launching live demo...', 'success');
+
+      // Auto-start Single Ambulance Run so user immediately sees labeled ambulance & glowing lanes
+      setTimeout(() => runSingleAmbulance(), 300);
+    }
+
+    function onWindowResize() {
+      const container = document.getElementById('three-container');
+      if (!container || !renderer || !camera) return;
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    }
+
+    function setupCameraControls(el) {
+      el.addEventListener('pointerdown', (e) => {
+        camState.isDragging = true;
+        camState.chaseMode = false;
+        camState.prevX = e.clientX;
+        camState.prevY = e.clientY;
+      });
+      window.addEventListener('pointerup', () => { camState.isDragging = false; });
+      window.addEventListener('pointermove', (e) => {
+        if (!camState.isDragging) return;
+        const dx = e.clientX - camState.prevX;
+        const dy = e.clientY - camState.prevY;
+        camState.prevX = e.clientX;
+        camState.prevY = e.clientY;
+        camState.desiredTheta -= dx * 0.007;
+        camState.desiredPhi = Math.max(0.15, Math.min(Math.PI * 0.46, camState.desiredPhi - dy * 0.007));
+      });
+      el.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camState.desiredRadius = Math.max(20, Math.min(92, camState.desiredRadius + e.deltaY * 0.04));
+      }, { passive: false });
+    }
+
+    function setCameraPreset(mode) {
+      camState.chaseMode = false;
+      if (mode === 'iso') {
+        camState.desiredTheta = Math.PI * 0.27;
+        camState.desiredPhi = Math.PI * 0.31;
+        camState.desiredRadius = 54;
+        camState.desiredTarget.set(0, 0, 0);
+      } else if (mode === 'top') {
+        camState.desiredTheta = 0;
+        camState.desiredPhi = 0.06;
+        camState.desiredRadius = 64;
+        camState.desiredTarget.set(0, 0, -2);
+      } else if (mode === 'chase') {
+        camState.chaseMode = true;
+        camState.desiredTheta = Math.PI * 0.5;
+        camState.desiredPhi = 0.36;
+        camState.desiredRadius = 24;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. BUILD 3D ENVIRONMENT + ANIMATED LANE OVERLAYS
+    // -------------------------------------------------------------------------
+    function buildEnvironment() {
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(240, 240),
+        new THREE.MeshStandardMaterial({ color: 0x090f1d, roughness: 0.95 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -0.05;
+      scene.add(ground);
+
+      const roadMat = new THREE.MeshStandardMaterial({ color: 0x151e2e, roughness: 0.85 });
+
+      const ewRoad = new THREE.Mesh(new THREE.PlaneGeometry(140, 13), roadMat);
+      ewRoad.rotation.x = -Math.PI / 2;
+      ewRoad.position.y = 0.01;
+      scene.add(ewRoad);
+
+      const nsRoad = new THREE.Mesh(new THREE.PlaneGeometry(13, 140), roadMat);
+      nsRoad.rotation.x = -Math.PI / 2;
+      nsRoad.position.y = 0.02;
+      scene.add(nsRoad);
+
+      // North Bypass Road
+      const bypassMat = new THREE.MeshStandardMaterial({ color: 0x122238, roughness: 0.85 });
+      [
+        { x: -20, z: -6, w: 4.6, l: 16, rot: 0.35 },
+        { x: 0, z: -15, w: 34, l: 4.6, rot: 0 },
+        { x: 20, z: -6, w: 4.6, l: 16, rot: -0.35 },
+      ].forEach(seg => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(seg.w, seg.l), bypassMat);
+        m.rotation.x = -Math.PI / 2;
+        m.rotation.z = seg.rot;
+        m.position.set(seg.x, 0.015, seg.z);
+        scene.add(m);
+      });
+
+      const bypassDashMat = new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.65 });
+      for (let x = -14; x <= 14; x += 4) {
+        const dash = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.25), bypassDashMat);
+        dash.rotation.x = -Math.PI / 2;
+        dash.position.set(x, 0.03, -15);
+        scene.add(dash);
+      }
+
+      // Dashed Center Lane Markings
+      const dashMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 });
+      for (let i = -60; i <= 60; i += 5) {
+        if (Math.abs(i) < 10) continue;
+        const d1 = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.22), dashMat);
+        d1.rotation.x = -Math.PI / 2;
+        d1.position.set(i, 0.03, 0);
+        scene.add(d1);
+
+        const d2 = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 2.4), dashMat);
+        d2.rotation.x = -Math.PI / 2;
+        d2.position.set(0, 0.03, i);
+        scene.add(d2);
+      }
+
+      // Stop Lines
+      const whiteMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.75 });
+      [
+        { x: -9.5, z: 3.2, w: 0.5, l: 5.5 },
+        { x: 9.5, z: -3.2, w: 0.5, l: 5.5 },
+        { x: 3.2, z: 9.5, w: 5.5, l: 0.5 },
+        { x: -3.2, z: -9.5, w: 5.5, l: 0.5 },
+      ].forEach(s => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(s.w, s.l), whiteMat);
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(s.x, 0.04, s.z);
+        scene.add(m);
+      });
+
+      // Glowing Corridor Strips (EW & NS)
+      SIM.corridorEW = new THREE.Mesh(
+        new THREE.PlaneGeometry(115, 5.0),
+        new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.0 })
+      );
+      SIM.corridorEW.rotation.x = -Math.PI / 2;
+      SIM.corridorEW.position.set(0, 0.035, 3.2);
+      scene.add(SIM.corridorEW);
+
+      SIM.corridorNS = new THREE.Mesh(
+        new THREE.PlaneGeometry(5.0, 115),
+        new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.0 })
+      );
+      SIM.corridorNS.rotation.x = -Math.PI / 2;
+      SIM.corridorNS.position.set(3.2, 0.035, 0);
+      scene.add(SIM.corridorNS);
+
+      // Animated Directional Chevrons for Emergency Corridor
+      const chevShape = new THREE.Shape();
+      chevShape.moveTo(-0.8, -1.2);
+      chevShape.lineTo(0.8, 0);
+      chevShape.lineTo(-0.8, 1.2);
+      chevShape.lineTo(-0.3, 1.2);
+      chevShape.lineTo(1.3, 0);
+      chevShape.lineTo(-0.3, -1.2);
+      chevShape.closePath();
+      const chevGeo = new THREE.ShapeGeometry(chevShape);
+
+      for (let i = 0; i < 10; i++) {
+        const mEW = new THREE.Mesh(chevGeo, new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.0, side: THREE.DoubleSide }));
+        mEW.rotation.x = -Math.PI / 2;
+        mEW.position.set(-45 + i * 10, 0.05, 3.2);
+        scene.add(mEW);
+        SIM.chevronsEW.push(mEW);
+
+        const mNS = new THREE.Mesh(chevGeo, new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.0, side: THREE.DoubleSide }));
+        mNS.rotation.x = -Math.PI / 2;
+        mNS.rotation.z = Math.PI / 2;
+        mNS.position.set(3.2, 0.05, 45 - i * 10);
+        scene.add(mNS);
+        SIM.chevronsNS.push(mNS);
+      }
+
+      // Red Stop-Bar Glows for HELD Non-Emergency Lanes
+      SIM.stopGlowEW = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.2, 5.6),
+        new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.0 })
+      );
+      SIM.stopGlowEW.rotation.x = -Math.PI / 2;
+      SIM.stopGlowEW.position.set(-11.2, 0.045, 3.2);
+      scene.add(SIM.stopGlowEW);
+
+      SIM.stopGlowNS = new THREE.Mesh(
+        new THREE.PlaneGeometry(5.6, 3.2),
+        new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.0 })
+      );
+      SIM.stopGlowNS.rotation.x = -Math.PI / 2;
+      SIM.stopGlowNS.position.set(3.2, 0.045, 11.2);
+      scene.add(SIM.stopGlowNS);
+
+      // Center Junction Hazard Grid for Yellow / All-Red Buffer
+      SIM.centerHazardMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(13.2, 13.2),
+        new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.0 })
+      );
+      SIM.centerHazardMesh.rotation.x = -Math.PI / 2;
+      SIM.centerHazardMesh.position.set(0, 0.055, 0);
+      scene.add(SIM.centerHazardMesh);
+
+      // Dark Smart-City Buildings
+      const bldgMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.75, metalness: 0.2 });
+      const winMat = new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.3 });
+      [
+        { x: -20, z: 20, w: 10, h: 16, d: 10 },
+        { x: -34, z: 18, w: 10, h: 11, d: 8 },
+        { x: -18, z: 34, w: 9, h: 20, d: 9 },
+        { x: 20, z: 20, w: 11, h: 18, d: 10 },
+        { x: 35, z: 20, w: 10, h: 12, d: 10 },
+        { x: 20, z: 35, w: 10, h: 14, d: 9 },
+        { x: -24, z: -28, w: 12, h: 22, d: 10 },
+        { x: -40, z: -24, w: 10, h: 14, d: 10 },
+        { x: 24, z: -28, w: 12, h: 24, d: 10 },
+        { x: 40, z: -24, w: 10, h: 15, d: 10 },
+      ].forEach(b => {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), bldgMat);
+        mesh.position.set(b.x, b.h / 2, b.z);
+        scene.add(mesh);
+        const rim = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.15, 0.25, b.d + 0.15), winMat);
+        rim.position.set(b.x, b.h - 0.3, b.z);
+        scene.add(rim);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. BUILD 4 TRAFFIC SIGNAL POLES
+    // -------------------------------------------------------------------------
+    function buildTrafficSignals() {
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.4 });
+      const boxMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 });
+
+      [
+        { x: -8.2, z: 8.2, axis: 'EW', rotY: Math.PI / 2 },
+        { x: 8.2, z: -8.2, axis: 'EW', rotY: -Math.PI / 2 },
+        { x: 8.2, z: 8.2, axis: 'NS', rotY: 0 },
+        { x: -8.2, z: -8.2, axis: 'NS', rotY: Math.PI },
+      ].forEach(cfg => {
+        const group = new THREE.Group();
+        group.position.set(cfg.x, 0, cfg.z);
+        group.rotation.y = cfg.rotY;
+
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 6.2, 10), poleMat);
+        pole.position.y = 3.1;
+        group.add(pole);
+
+        const housing = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.7, 0.9), boxMat);
+        housing.position.y = 6.2;
+        group.add(housing);
+
+        const makeLens = (yOff, hex) => {
+          const mat = new THREE.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.1, roughness: 0.2 });
+          const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), mat);
+          sphere.position.set(0, 6.2 + yOff, 0.42);
+          group.add(sphere);
+          return mat;
+        };
+
+        signalMeshes[cfg.axis].push({
+          redMat: makeLens(0.75, 0xf43f5e),
+          yelMat: makeLens(0.0, 0xf59e0b),
+          grnMat: makeLens(-0.75, 0x10b981),
+        });
+        scene.add(group);
+      });
+      syncSignalLights3D();
+    }
+
+    function syncSignalLights3D() {
+      ['EW', 'NS'].forEach(axis => {
+        const state = axis === 'EW' ? SIM.ewLight : SIM.nsLight;
+        signalMeshes[axis].forEach(s => {
+          s.redMat.emissiveIntensity = state === 'RED' ? 2.5 : 0.08;
+          s.yelMat.emissiveIntensity = state === 'YELLOW' ? 2.5 : 0.08;
+          s.grnMat.emissiveIntensity = state === 'GREEN' ? 2.5 : 0.08;
+        });
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. UNMISTAKABLE 3D AMBULANCE vs MUTED REGULAR CARS
+    // -------------------------------------------------------------------------
+    function createRegularCarMesh(colorHex) {
+      const group = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(3.1, 0.85, 1.55),
+        new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.6, metalness: 0.2 })
+      );
+      body.position.y = 0.55;
+      group.add(body);
+
+      const cabin = new THREE.Mesh(
+        new THREE.BoxGeometry(1.6, 0.65, 1.35),
+        new THREE.MeshStandardMaterial({ color: 0x0b1120, roughness: 0.3 })
+      );
+      cabin.position.set(-0.2, 1.2, 0);
+      group.add(cabin);
+
+      // Subtle headlights & red taillights
+      const hlMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+      const tlMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+      [-0.45, 0.45].forEach(z => {
+        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.2, 0.28), hlMat);
+        hl.position.set(1.56, 0.55, z);
+        group.add(hl);
+        const tl = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.2, 0.28), tlMat);
+        tl.position.set(-1.56, 0.55, z);
+        group.add(tl);
+      });
+      return group;
+    }
+
+    function createAmbulanceMesh(id) {
+      const group = new THREE.Group();
+
+      // Tall bright white emergency van chassis (noticeably larger than regular cars)
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(4.9, 2.2, 2.25),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x1e293b, emissiveIntensity: 0.2, roughness: 0.25 })
+      );
+      body.position.y = 1.25;
+      group.add(body);
+
+      // Bold crimson red side stripes
+      const stripe = new THREE.Mesh(
+        new THREE.BoxGeometry(4.96, 0.38, 2.3),
+        new THREE.MeshStandardMaterial({ color: 0xe11d48, emissive: 0xe11d48, emissiveIntensity: 0.55 })
+      );
+      stripe.position.y = 1.1;
+      group.add(stripe);
+
+      // Glowing 3D Medical Cross (+) on Roof & Both Sides
+      const crossMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xf43f5e, emissiveIntensity: 1.5 });
+      // Roof cross
+      const rCross1 = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.1, 0.38), crossMat);
+      rCross1.position.set(-0.4, 2.38, 0);
+      const rCross2 = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.1, 1.3), crossMat);
+      rCross2.position.set(-0.4, 2.38, 0);
+      group.add(rCross1, rCross2);
+
+      // Left & Right side crosses
+      [-1.15, 1.15].forEach(zSide => {
+        const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.28, 0.08), crossMat);
+        s1.position.set(-0.4, 1.65, zSide);
+        const s2 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.95, 0.08), crossMat);
+        s2.position.set(-0.4, 1.65, zSide);
+        group.add(s1, s2);
+      });
+
+      // High-intensity alternating RED & BLUE roof siren lightbar + PointLight
+      const redLight = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 0.42, 0.85),
+        new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xf43f5e, emissiveIntensity: 3.5 })
+      );
+      redLight.position.set(1.35, 2.55, 0.5);
+      const blueLight = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 0.42, 0.85),
+        new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 3.5 })
+      );
+      blueLight.position.set(1.35, 2.55, -0.5);
+      group.add(redLight, blueLight);
+
+      const sirenPoint = new THREE.PointLight(0xf43f5e, 2.2, 18);
+      sirenPoint.position.set(1.35, 3.2, 0);
+      group.add(sirenPoint);
+
+      // Animated pulsing ring/halo projected on asphalt underneath
+      const halo = new THREE.Mesh(
+        new THREE.RingGeometry(2.6, 3.2, 28),
+        new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.75, side: THREE.DoubleSide })
+      );
+      halo.rotation.x = -Math.PI / 2;
+      halo.position.y = 0.07;
+      group.add(halo);
+
+      return { group, redLight, blueLight, sirenPoint, halo, id };
+    }
+
+    function buildRoadblock() {
+      const group = new THREE.Group();
+      const bar = new THREE.Mesh(
+        new THREE.BoxGeometry(0.7, 1.4, 4.8),
+        new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xf43f5e, emissiveIntensity: 0.7 })
+      );
+      bar.position.y = 0.8;
+      group.add(bar);
+
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.35, 4.85), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      stripe.position.y = 0.85;
+      group.add(stripe);
+
+      const coneMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xf97316, emissiveIntensity: 0.6 });
+      [-1.8, 0, 1.8].forEach(z => {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.38, 1.0, 8), coneMat);
+        cone.position.set(-1.1, 0.5, z);
+        group.add(cone);
+      });
+
+      group.position.set(5.5, 0, 3.2);
+      group.visible = false;
+      SIM.barricadeGroup = group;
+      scene.add(group);
+    }
+
+    function spawnMutedTraffic() {
+      const mutedPalette = [0x334155, 0x475569, 0x1e293b, 0x64748b, 0x3b485e];
+      for (let i = 0; i < 4; i++) {
+        const mesh = createRegularCarMesh(mutedPalette[i % mutedPalette.length]);
+        mesh.position.set(-14 - i * 8, 0, 3.2);
+        scene.add(mesh);
+        SIM.cars.push({ mesh, axis: 'EW', speed: 0, maxSpeed: 10 + Math.random() * 1.5 });
+      }
+      for (let i = 0; i < 3; i++) {
+        const mesh = createRegularCarMesh(mutedPalette[(i + 2) % mutedPalette.length]);
+        mesh.rotation.y = Math.PI / 2;
+        mesh.position.set(3.2, 0, 15 + i * 9);
+        scene.add(mesh);
+        SIM.cars.push({ mesh, axis: 'NS', speed: 0, maxSpeed: 10 + Math.random() * 1.5 });
+      }
+    }
+
+    function clearDynamicVehicles() {
+      SIM.cars.forEach(c => scene.remove(c.mesh));
+      SIM.cars = [];
+      if (SIM.ambA) { scene.remove(SIM.ambA.mesh); SIM.ambA = null; }
+      if (SIM.ambB) { scene.remove(SIM.ambB.mesh); SIM.ambB = null; }
+      if (SIM.barricadeGroup) SIM.barricadeGroup.visible = false;
+      SIM.roadblockActive = false;
+      SIM.stallTimer = 0;
+      SIM.bypassTriggered = false;
+      SIM.bypassPenalty = false;
+      SIM.triageActive = false;
+      SIM.activeTokenId = 'NONE';
+      SIM.ewRole = 'NON-EMERGENCY';
+      SIM.nsRole = 'NON-EMERGENCY';
+      SIM.ewReason = 'Kept NON-EMERGENCY (Normal Local Timer) — No active emergency token.';
+      SIM.nsReason = 'Kept NON-EMERGENCY (Normal Local Timer) — No active emergency token.';
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. SAFE PHASE TRANSITION (2.5s YELLOW -> 1.5s ALL-RED -> GREEN)
+    // -------------------------------------------------------------------------
+    function requestAxisGreen(targetAxis, reasonText) {
+      if (SIM.failsafeOffline) {
+        logEvent('FAIL-SAFE ACTIVE: Cloud override ignored; local fixed timer running.', 'danger');
+        return;
+      }
+      if (SIM.shadowMode) {
+        SIM.delaySaved += 6.5;
+        updateFSMBadge('SHADOW_ADVISORY');
+        logEvent(`[SHADOW ADVISORY] Would switch ${targetAxis} GREEN now (${reasonText}). Live pole untouched.`, 'warn');
+        return;
+      }
+      if ((targetAxis === 'EW' && SIM.ewLight === 'GREEN') || (targetAxis === 'NS' && SIM.nsLight === 'GREEN')) {
+        applyPreemptRoles(targetAxis, reasonText);
+        updateFSMBadge('PREEMPT');
+        syncSignalLights3D();
+        return;
+      }
+      if (SIM.fsm === 'BUFFER_YELLOW' || SIM.fsm === 'BUFFER_ALLRED') return;
+
+      SIM.pendingAxis = targetAxis;
+      SIM.pendingReason = reasonText;
+      SIM.bufferTimer = 2.5;
+      updateFSMBadge('BUFFER_YELLOW');
+      if (targetAxis === 'EW') SIM.nsLight = 'YELLOW';
+      else SIM.ewLight = 'YELLOW';
+      syncSignalLights3D();
+      logEvent(`Safety Buffer: 2.5s YELLOW enforced before granting ${targetAxis} GREEN.`, 'warn');
+    }
+
+    function applyPreemptRoles(axis, reasonText) {
+      if (axis === 'EW') {
+        SIM.ewRole = 'EMERGENCY';
+        SIM.nsRole = 'HELD';
+        SIM.ewReason = `Assigned EMERGENCY by ICCC Cloud Engine via 108 Token #${SIM.activeTokenId} (${reasonText}).`;
+        SIM.nsReason = `Set to NON-EMERGENCY / HELD by Engine — Yielding to AMB-A (${SEV_LABELS[SIM.sevA]}). Wait debt queued for Recovery.`;
+      } else {
+        SIM.nsRole = 'EMERGENCY';
+        SIM.ewRole = 'HELD';
+        SIM.nsReason = `Assigned EMERGENCY by ICCC Cloud Engine via 108 Token #${SIM.activeTokenId} (${reasonText}).`;
+        SIM.ewReason = `Set to NON-EMERGENCY / HELD by Engine — Yielding to AMB-B (${SEV_LABELS[SIM.sevB]}). Wait debt queued for Recovery.`;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. INTERACTIVE SCENARIO TRIGGERS
+    // -------------------------------------------------------------------------
+    function resetSimulation() {
+      clearDynamicVehicles();
+      SIM.ewLight = 'GREEN';
+      SIM.nsLight = 'RED';
+      SIM.phaseTimer = 12.0;
+      SIM.delaySaved = 0;
+      SIM.crossDebt = 0;
+      SIM.failsafeOffline = false;
+      SIM.shadowMode = false;
+      updateModeBanner();
+      updateFSMBadge('NORMAL');
+      document.getElementById('shadow-badge').textContent = 'OFF';
+      document.getElementById('failsafe-badge').textContent = 'ONLINE';
+      spawnMutedTraffic();
+      syncSignalLights3D();
+      logEvent('Simulation reset to NORMAL non-emergency traffic.', 'info');
+    }
+
+    function runSingleAmbulance() {
+      clearDynamicVehicles();
+      spawnMutedTraffic();
+      SIM.ewLight = 'RED';
+      SIM.nsLight = 'GREEN';
+      syncSignalLights3D();
+
+      const amb = createAmbulanceMesh('AMB-A');
+      amb.group.position.set(-48, 0, 3.2);
+      scene.add(amb.group);
+      SIM.ambA = { mesh: amb.group, redLight: amb.redLight, blueLight: amb.blueLight, sirenPoint: amb.sirenPoint, halo: amb.halo, speed: 14, bypassing: false, bypassStep: 0 };
+
+      SIM.activeTokenId = 'DEL-8841';
+      logEvent('108/ERP Signed Token #DEL-8841 Verified. AMB-A dispatched Eastbound.', 'success');
+      requestAxisGreen('EW', 'Single Ambulance Priority');
+    }
+
+    function runHeavyQueueDemo() {
+      clearDynamicVehicles();
+      const mutedPalette = [0x334155, 0x475569, 0x1e293b, 0x64748b];
+      for (let i = 0; i < 8; i++) {
+        const mesh = createRegularCarMesh(mutedPalette[i % mutedPalette.length]);
+        mesh.position.set(-12 - i * 4.6, 0, 3.2);
+        scene.add(mesh);
+        SIM.cars.push({ mesh, axis: 'EW', speed: 0, maxSpeed: 11 });
+      }
+      SIM.ewLight = 'RED';
+      SIM.nsLight = 'GREEN';
+      syncSignalLights3D();
+
+      const amb = createAmbulanceMesh('AMB-A');
+      amb.group.position.set(-55, 0, 3.2);
+      scene.add(amb.group);
+      SIM.ambA = { mesh: amb.group, redLight: amb.redLight, blueLight: amb.blueLight, sirenPoint: amb.sirenPoint, halo: amb.halo, speed: 13.5, bypassing: false, bypassStep: 0, heavyQueue: true };
+
+      SIM.activeTokenId = 'DEL-9024';
+      if (SIM.dynamicQueueFlush) {
+        logEvent('90% Queue (8 cars) detected! Dynamic Queue-Flush triggering EARLY pre-emption.', 'success');
+        requestAxisGreen('EW', 'Dynamic Queue-Flush');
+      } else {
+        SIM.ewRole = 'NON-EMERGENCY';
+        SIM.nsRole = 'NON-EMERGENCY';
+        SIM.ewReason = 'Waiting for Fixed 100m Trigger — Queued cars trapping AMB-A!';
+        logEvent('90% Queue (8 cars). Fixed 100m Trigger waiting until ambulance is close...', 'warn');
+      }
+    }
+
+    function toggleQueueMode() {
+      SIM.dynamicQueueFlush = !SIM.dynamicQueueFlush;
+      const lbl = document.getElementById('queue-mode-label');
+      lbl.textContent = SIM.dynamicQueueFlush ? 'Dynamic Queue-Flush (Early)' : 'Fixed 100m Trigger (Late)';
+      lbl.className = `text-xs font-bold mt-0.5 ${SIM.dynamicQueueFlush ? 'text-emerald-400' : 'text-amber-400'}`;
+      logEvent(`Queue Trigger switched to: ${lbl.textContent}`, 'info');
+    }
+
+    function runTriageConflict() {
+      clearDynamicVehicles();
+      SIM.triageActive = true;
+      SIM.ewLight = 'RED';
+      SIM.nsLight = 'RED';
+      syncSignalLights3D();
+
+      const a = createAmbulanceMesh('AMB-A');
+      a.group.position.set(-44, 0, 3.2);
+      scene.add(a.group);
+      SIM.ambA = { mesh: a.group, redLight: a.redLight, blueLight: a.blueLight, sirenPoint: a.sirenPoint, halo: a.halo, speed: 13, bypassing: false, bypassStep: 0 };
+
+      const b = createAmbulanceMesh('AMB-B');
+      b.group.rotation.y = Math.PI / 2;
+      b.group.position.set(3.2, 0, 44);
+      scene.add(b.group);
+      SIM.ambB = { mesh: b.group, redLight: b.redLight, blueLight: b.blueLight, sirenPoint: b.sirenPoint, halo: b.halo, speed: 13 };
+
+      SIM.activeTokenId = 'DUAL-108';
+      updateTriageLive();
+    }
+
+    function updateTriageLive() {
+      SIM.sevA = parseInt(document.getElementById('sev-a').value, 10);
+      SIM.sevB = parseInt(document.getElementById('sev-b').value, 10);
+      if (!SIM.triageActive) return;
+
+      const scoreA = SIM.sevA + (SIM.ambA ? Math.max(0, 20 - Math.abs(SIM.ambA.mesh.position.x) * 0.3) : 0);
+      const scoreB = SIM.sevB + (SIM.ambB ? Math.max(0, 20 - Math.abs(SIM.ambB.mesh.position.z) * 0.3) : 0);
+      const winner = scoreA >= scoreB ? 'EW' : 'NS';
+      SIM.triageWinner = winner;
+
+      logEvent(`Triage Arbitration: ${winner === 'EW' ? 'AMB-A (East)' : 'AMB-B (North)'} wins priority.`, 'success');
+      requestAxisGreen(winner, '2-Ambulance Triage');
+    }
+
+    function runDeadlockBypass() {
+      clearDynamicVehicles();
+      SIM.ewLight = 'GREEN';
+      SIM.nsLight = 'RED';
+      syncSignalLights3D();
+
+      SIM.roadblockActive = true;
+      SIM.barricadeGroup.visible = true;
+      SIM.stallTimer = 0.0;
+      SIM.bypassTriggered = false;
+
+      const a = createAmbulanceMesh('AMB-A');
+      a.group.position.set(-26, 0, 3.2);
+      scene.add(a.group);
+      SIM.ambA = { mesh: a.group, redLight: a.redLight, blueLight: a.blueLight, sirenPoint: a.sirenPoint, halo: a.halo, speed: 13, bypassing: false, bypassStep: 0 };
+
+      SIM.activeTokenId = 'DEL-7712';
+      applyPreemptRoles('EW', 'Active Corridor');
+      updateFSMBadge('PREEMPT');
+      logEvent('BLOCKED barricade placed on E-W GREEN lane! Monitoring AMB-A stall timer...', 'danger');
+    }
+
+    function toggleShadowMode() {
+      SIM.shadowMode = !SIM.shadowMode;
+      const badge = document.getElementById('shadow-badge');
+      badge.textContent = SIM.shadowMode ? 'ON' : 'OFF';
+      badge.className = SIM.shadowMode
+        ? 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40'
+        : 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400';
+      updateModeBanner();
+      if (SIM.shadowMode) {
+        updateFSMBadge('SHADOW_ADVISORY');
+        logEvent('Shadow Mode Pilot ENABLED: Advisory-only logging (₹0 pole mod).', 'warn');
+      } else {
+        updateFSMBadge('NORMAL');
+        logEvent('Shadow Mode DISABLED: Live controller API re-engaged.', 'info');
+      }
+    }
+
+    function triggerHeartbeatFailsafe() {
+      SIM.failsafeOffline = !SIM.failsafeOffline;
+      const badge = document.getElementById('failsafe-badge');
+      badge.textContent = SIM.failsafeOffline ? 'OFFLINE' : 'ONLINE';
+      badge.className = SIM.failsafeOffline
+        ? 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40'
+        : 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400';
+      updateModeBanner();
+      if (SIM.failsafeOffline) {
+        SIM.ewRole = 'NON-EMERGENCY';
+        SIM.nsRole = 'NON-EMERGENCY';
+        SIM.ewReason = 'HEARTBEAT LOST — Reverted safely to local fixed timer.';
+        SIM.nsReason = 'HEARTBEAT LOST — Reverted safely to local fixed timer.';
+        updateFSMBadge('FAILSAFE_LOCAL');
+        logEvent('HEARTBEAT LOST → REVERTED TO LOCAL FIXED TIMER (Zero signal freeze).', 'danger');
+      } else {
+        updateFSMBadge('NORMAL');
+        logEvent('Cloud Heartbeat RESTORED. ICCC telemetry link online.', 'success');
+      }
+    }
+
+    function updateModeBanner() {
+      const banner = document.getElementById('mode-banner');
+      const dot = document.getElementById('mode-banner-dot');
+      const text = document.getElementById('mode-banner-text');
+      const tag = document.getElementById('mode-banner-tag');
+
+      if (SIM.failsafeOffline) {
+        banner.className = 'mb-4 px-4 py-3 rounded-xl border border-rose-500/50 bg-rose-950/40 text-rose-200 text-xs sm:text-sm font-medium flex items-center justify-between gap-3';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse-fast';
+        text.textContent = 'HEARTBEAT FAIL-SAFE ACTIVE: Cloud link dropped. Junction safely reverted to local fixed timer.';
+        tag.textContent = 'LOCAL TIMER';
+      } else if (SIM.shadowMode) {
+        banner.className = 'mb-4 px-4 py-3 rounded-xl border border-amber-500/50 bg-amber-950/40 text-amber-200 text-xs sm:text-sm font-medium flex items-center justify-between gap-3';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+        text.textContent = '30-DAY SHADOW ADVISORY MODE: Live poles stay on normal fixed timer while engine logs recommended switches.';
+        tag.textContent = 'ADVISORY ONLY';
+      } else {
+        banner.className = 'hidden';
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. 3D-TO-2D SCREEN PROJECTION FOR FLOATING HTML BADGES
+    // -------------------------------------------------------------------------
+    function projectToScreen(vec3, el) {
+      const container = document.getElementById('three-container');
+      if (!container || !el) return;
+      const v = vec3.clone().project(camera);
+      // Hide if behind camera
+      if (v.z > 1) {
+        el.style.opacity = '0';
+        return;
+      }
+      const x = (v.x * 0.5 + 0.5) * container.clientWidth;
+      const y = (-(v.y * 0.5) + 0.5) * container.clientHeight;
+      el.style.opacity = '1';
+      el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+    }
+
+    function updateFloatingTags() {
+      // 1. AMB-A Tag
+      const tagA = document.getElementById('tag-amb-a');
+      if (SIM.ambA) {
+        tagA.classList.remove('hidden');
+        const box = document.getElementById('tag-amb-a-box');
+        const txt = document.getElementById('tag-amb-a-text');
+        const arr = document.getElementById('tag-amb-a-arrow');
+
+        if (SIM.roadblockActive && !SIM.ambA.bypassing && SIM.stallTimer > 0) {
+          txt.textContent = `AMB-A • STALLED ${SIM.stallTimer.toFixed(1)}s / 4.0s`;
+          box.className = 'px-2.5 py-1 rounded-lg bg-rose-950/95 border-2 border-rose-500 text-rose-100 font-mono text-[11px] font-bold shadow-[0_0_16px_rgba(244,63,94,0.6)] whitespace-nowrap flex items-center gap-1.5 animate-pulse-fast';
+          arr.className = 'floating-tag-arrow border-t-[7px] border-t-rose-500';
+        } else if (SIM.ambA.bypassing) {
+          txt.textContent = `AMB-A • REROUTING NORTH BYPASS (+18s)`;
+          box.className = 'px-2.5 py-1 rounded-lg bg-cyan-950/95 border-2 border-cyan-400 text-cyan-100 font-mono text-[11px] font-bold shadow-[0_0_16px_rgba(6,182,212,0.6)] whitespace-nowrap flex items-center gap-1.5';
+          arr.className = 'floating-tag-arrow border-t-[7px] border-t-cyan-400';
+        } else if (SIM.ewRole === 'EMERGENCY') {
+          txt.textContent = `AMB-A • ${SEV_LABELS[SIM.sevA]} • PRIORITY`;
+          box.className = 'px-2.5 py-1 rounded-lg bg-emerald-950/95 border-2 border-emerald-400 text-white font-mono text-[11px] font-bold shadow-[0_0_16px_rgba(16,185,129,0.6)] whitespace-nowrap flex items-center gap-1.5';
+          arr.className = 'floating-tag-arrow border-t-[7px] border-t-emerald-400';
+        } else {
+          txt.textContent = `AMB-A • ${SEV_LABELS[SIM.sevA]} • HELD`;
+          box.className = 'px-2.5 py-1 rounded-lg bg-amber-950/95 border-2 border-amber-400 text-amber-100 font-mono text-[11px] font-bold shadow-[0_0_16px_rgba(245,158,11,0.5)] whitespace-nowrap flex items-center gap-1.5';
+          arr.className = 'floating-tag-arrow border-t-[7px] border-t-amber-400';
+        }
+
+        const posA = SIM.ambA.mesh.position.clone().add(new THREE.Vector3(0, 3.6, 0));
+        projectToScreen(posA, tagA);
+      } else {
+        tagA.classList.add('hidden');
+      }
+
+      // 2. AMB-B Tag
+      const tagB = document.getElementById('tag-amb-b');
+      if (SIM.ambB) {
+        tagB.classList.remove('hidden');
+        const box = document.getElementById('tag-amb-b-box');
+        const txt = document.getElementById('tag-amb-b-text');
+        const arr = document.getElementById('tag-amb-b-arrow');
+
+        if (SIM.nsRole === 'EMERGENCY') {
+          txt.textContent = `AMB-B • ${SEV_LABELS[SIM.sevB]} • PRIORITY`;
+          box.className = 'px-2.5 py-1 rounded-lg bg-emerald-950/95 border-2 border-emerald-400 text-white font-mono text-[11px] font-bold shadow-[0_0_16px_rgba(16,185,129,0.6)] whitespace-nowrap flex items-center gap-1.5';
+          arr.className = 'floating-tag-arrow border-t-[7px] border-t-emerald-400';
+        } else {
+          txt.textContent = `AMB-B • ${SEV_LABELS[SIM.sevB]} • HELD`;
+          box.className = 'px-2.5 py-1 rounded-lg bg-amber-950/95 border-2 border-amber-400 text-amber-100 font-mono text-[11px] font-bold shadow-[0_0_16px_rgba(245,158,11,0.5)] whitespace-nowrap flex items-center gap-1.5';
+          arr.className = 'floating-tag-arrow border-t-[7px] border-t-amber-400';
+        }
+        const posB = SIM.ambB.mesh.position.clone().add(new THREE.Vector3(0, 3.6, 0));
+        projectToScreen(posB, tagB);
+      } else {
+        tagB.classList.add('hidden');
+      }
+
+      // 3. E-W & N-S Floating Road Lane Badges
+      const updateLaneTag = (elId, boxId, role, axisLabel, worldPos) => {
+        const el = document.getElementById(elId);
+        const box = document.getElementById(boxId);
+        if (role === 'EMERGENCY') {
+          box.innerHTML = `&#9889; ${axisLabel}: EMERGENCY LANE (GREEN CORRIDOR)`;
+          box.className = 'px-2.5 py-1 rounded-md bg-emerald-950/90 border border-emerald-400 text-emerald-200 font-mono text-[10px] font-bold shadow-lg whitespace-nowrap';
+        } else if (role === 'HELD') {
+          box.innerHTML = `&#128721; ${axisLabel}: NON-EMERGENCY (HELD BY ENGINE)`;
+          box.className = 'px-2.5 py-1 rounded-md bg-rose-950/90 border border-rose-500 text-rose-200 font-mono text-[10px] font-bold shadow-lg whitespace-nowrap';
+        } else if (role === 'RECOVERY') {
+          box.innerHTML = `&#9851;&#65039; ${axisLabel}: RECOVERY BONUS (+${SIM.phaseTimer.toFixed(0)}s GREEN)`;
+          box.className = 'px-2.5 py-1 rounded-md bg-cyan-950/90 border border-cyan-400 text-cyan-200 font-mono text-[10px] font-bold shadow-lg whitespace-nowrap';
+        } else {
+          box.innerHTML = `&#128663; ${axisLabel}: NORMAL TRAFFIC (NON-EMERGENCY)`;
+          box.className = 'px-2.5 py-1 rounded-md bg-slate-900/90 border border-slate-600 text-slate-300 font-mono text-[10px] font-bold shadow-lg whitespace-nowrap';
+        }
+        projectToScreen(worldPos, el);
+      };
+
+      updateLaneTag('tag-lane-ew', 'tag-lane-ew-box', SIM.ewRole, 'E-W', new THREE.Vector3(-22, 1.2, 3.2));
+      updateLaneTag('tag-lane-ns', 'tag-lane-ns-box', SIM.nsRole, 'N-S', new THREE.Vector3(3.2, 1.2, 22));
+
+      // 4. Center Safety Buffer Tag
+      const bufTag = document.getElementById('tag-center-buffer');
+      const bufBox = document.getElementById('tag-center-buffer-box');
+      if (SIM.fsm === 'BUFFER_YELLOW') {
+        bufTag.classList.remove('hidden');
+        bufBox.innerHTML = `&#9888;&#65039; SAFETY BUFFER: ${SIM.bufferTimer.toFixed(1)}s YELLOW`;
+        bufBox.className = 'px-3 py-1.5 rounded-lg bg-amber-950/95 border-2 border-amber-400 text-amber-200 font-mono text-xs font-extrabold shadow-2xl whitespace-nowrap animate-pulse-fast';
+        projectToScreen(new THREE.Vector3(0, 2.5, 0), bufTag);
+      } else if (SIM.fsm === 'BUFFER_ALLRED') {
+        bufTag.classList.remove('hidden');
+        bufBox.innerHTML = `&#9940; ALL-RED CLEARANCE: ${SIM.bufferTimer.toFixed(1)}s`;
+        bufBox.className = 'px-3 py-1.5 rounded-lg bg-rose-950/95 border-2 border-rose-500 text-rose-200 font-mono text-xs font-extrabold shadow-2xl whitespace-nowrap animate-pulse-fast';
+        projectToScreen(new THREE.Vector3(0, 2.5, 0), bufTag);
+      } else {
+        bufTag.classList.add('hidden');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. MAIN 60FPS ANIMATION LOOP
+    // -------------------------------------------------------------------------
+    let lastTime = 0;
+
+    function animate(time) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (time - lastTime) / 1000 || 0.016);
+      lastTime = time;
+
+      updateSignalsFSM(dt);
+      updateRoadOverlays(dt, time);
+      updateVehicles(dt, time);
+      updateCameraSmooth();
+      updateHUD();
+      updateFloatingTags();
+
+      renderer.render(scene, camera);
+    }
+
+    function updateRoadOverlays(dt, time) {
+      const pulse = 0.5 + 0.5 * Math.sin(time * 0.008);
+
+      // E-W Corridor Strip & Chevrons
+      if (SIM.ewRole === 'EMERGENCY') {
+        SIM.corridorEW.material.color.setHex(0x10b981);
+        SIM.corridorEW.material.opacity = 0.25 + pulse * 0.1;
+        SIM.chevronsEW.forEach(c => {
+          c.material.opacity = 0.85;
+          c.position.x += 18 * dt;
+          if (c.position.x > 50) c.position.x = -50;
+        });
+      } else if (SIM.ewRole === 'RECOVERY') {
+        SIM.corridorEW.material.color.setHex(0x06b6d4);
+        SIM.corridorEW.material.opacity = 0.22 + pulse * 0.1;
+        SIM.chevronsEW.forEach(c => c.material.opacity = 0.0);
+      } else {
+        SIM.corridorEW.material.opacity = 0.0;
+        SIM.chevronsEW.forEach(c => c.material.opacity = 0.0);
+      }
+
+      // N-S Corridor Strip & Chevrons
+      if (SIM.nsRole === 'EMERGENCY') {
+        SIM.corridorNS.material.color.setHex(0x10b981);
+        SIM.corridorNS.material.opacity = 0.25 + pulse * 0.1;
+        SIM.chevronsNS.forEach(c => {
+          c.material.opacity = 0.85;
+          c.position.z -= 18 * dt;
+          if (c.position.z < -50) c.position.z = 50;
+        });
+      } else if (SIM.nsRole === 'RECOVERY') {
+        SIM.corridorNS.material.color.setHex(0x06b6d4);
+        SIM.corridorNS.material.opacity = 0.22 + pulse * 0.1;
+        SIM.chevronsNS.forEach(c => c.material.opacity = 0.0);
+      } else {
+        SIM.corridorNS.material.opacity = 0.0;
+        SIM.chevronsNS.forEach(c => c.material.opacity = 0.0);
+      }
+
+      // Red Stop-Bar Glows for HELD Non-Emergency Lanes
+      SIM.stopGlowEW.material.opacity = SIM.ewRole === 'HELD' ? (0.35 + pulse * 0.25) : 0.0;
+      SIM.stopGlowNS.material.opacity = SIM.nsRole === 'HELD' ? (0.35 + pulse * 0.25) : 0.0;
+
+      // Center Junction Hazard Grid for Safety Buffer
+      if (SIM.fsm === 'BUFFER_YELLOW') {
+        SIM.centerHazardMesh.material.color.setHex(0xf59e0b);
+        SIM.centerHazardMesh.material.opacity = 0.25 + pulse * 0.25;
+      } else if (SIM.fsm === 'BUFFER_ALLRED') {
+        SIM.centerHazardMesh.material.color.setHex(0xf43f5e);
+        SIM.centerHazardMesh.material.opacity = 0.3 + pulse * 0.3;
+      } else {
+        SIM.centerHazardMesh.material.opacity = 0.0;
+      }
+    }
+
+    function updateSignalsFSM(dt) {
+      if (SIM.fsm === 'BUFFER_YELLOW') {
+        SIM.bufferTimer -= dt;
+        SIM.phaseTimer = SIM.bufferTimer;
+        if (SIM.bufferTimer <= 0) {
+          SIM.ewLight = 'RED';
+          SIM.nsLight = 'RED';
+          SIM.bufferTimer = 1.5;
+          updateFSMBadge('BUFFER_ALLRED');
+          syncSignalLights3D();
+          logEvent('Safety Buffer: 1.5s pulsing ALL-RED clearance active.', 'danger');
+        }
+        return;
+      }
+
+      if (SIM.fsm === 'BUFFER_ALLRED') {
+        SIM.bufferTimer -= dt;
+        SIM.phaseTimer = SIM.bufferTimer;
+        if (SIM.bufferTimer <= 0) {
+          if (SIM.pendingAxis === 'EW') { SIM.ewLight = 'GREEN'; SIM.nsLight = 'RED'; }
+          else { SIM.nsLight = 'GREEN'; SIM.ewLight = 'RED'; }
+          SIM.phaseTimer = 15.0;
+          applyPreemptRoles(SIM.pendingAxis, SIM.pendingReason || 'Pre-emption');
+          updateFSMBadge('PREEMPT');
+          syncSignalLights3D();
+          logEvent(`Green Corridor GRANTED to ${SIM.pendingAxis} axis.`, 'success');
+        }
+        return;
+      }
+
+      if (SIM.fsm === 'PREEMPT') {
+        SIM.crossDebt += dt * 0.85;
+        SIM.delaySaved += dt * 0.95;
+      }
+
+      if (SIM.fsm === 'RECOVERY') {
+        SIM.crossDebt = Math.max(0, SIM.crossDebt - dt * 1.4);
+        SIM.phaseTimer -= dt;
+        if (SIM.crossDebt <= 0.1 || SIM.phaseTimer <= 0) {
+          SIM.ewRole = 'NON-EMERGENCY';
+          SIM.nsRole = 'NON-EMERGENCY';
+          SIM.ewReason = 'Kept NON-EMERGENCY (Normal Local Timer) — Backlog cleared.';
+          SIM.nsReason = 'Kept NON-EMERGENCY (Normal Local Timer) — Backlog cleared.';
+          SIM.activeTokenId = 'NONE';
+          updateFSMBadge('NORMAL');
+          SIM.phaseTimer = 10.0;
+          logEvent('Recovery Mode complete: Cross-traffic backlog cleared.', 'info');
+        }
+        return;
+      }
+
+      if (SIM.fsm === 'NORMAL' || SIM.fsm === 'SHADOW_ADVISORY' || SIM.fsm === 'FAILSAFE_LOCAL') {
+        SIM.phaseTimer -= dt;
+        if (SIM.phaseTimer <= 0) {
+          if (SIM.ewLight === 'GREEN') { SIM.ewLight = 'RED'; SIM.nsLight = 'GREEN'; }
+          else { SIM.nsLight = 'RED'; SIM.ewLight = 'GREEN'; }
+          SIM.phaseTimer = 10.0;
+          syncSignalLights3D();
+        }
+      }
+    }
+
+    function updateVehicles(dt, time) {
+      // Muted regular cars
+      SIM.cars.forEach((car, idx) => {
+        let canMove = true;
+        if (car.axis === 'EW') {
+          const x = car.mesh.position.x;
+          if (SIM.ewLight !== 'GREEN' && x < -10.5 && x > -15) canMove = false;
+          SIM.cars.forEach((other, oIdx) => {
+            if (oIdx !== idx && other.axis === 'EW') {
+              const dist = other.mesh.position.x - x;
+              if (dist > 0 && dist < 4.8) canMove = false;
+            }
+          });
+          car.speed = canMove ? Math.min(car.maxSpeed, car.speed + 12 * dt) : Math.max(0, car.speed - 25 * dt);
+          car.mesh.position.x += car.speed * dt;
+          if (car.mesh.position.x > 58) car.mesh.position.x = -58;
+        } else {
+          const z = car.mesh.position.z;
+          if (SIM.nsLight !== 'GREEN' && z > 10.5 && z < 15) canMove = false;
+          SIM.cars.forEach((other, oIdx) => {
+            if (oIdx !== idx && other.axis === 'NS') {
+              const dist = z - other.mesh.position.z;
+              if (dist > 0 && dist < 4.8) canMove = false;
+            }
+          });
+          car.speed = canMove ? Math.min(car.maxSpeed, car.speed + 12 * dt) : Math.max(0, car.speed - 25 * dt);
+          car.mesh.position.z -= car.speed * dt;
+          if (car.mesh.position.z < -58) car.mesh.position.z = 58;
+        }
+      });
+
+      const flash = Math.floor(time / 150) % 2 === 0;
+      const haloScale = 1.0 + 0.14 * Math.sin(time * 0.01);
+
+      // AMB-A (Eastbound)
+      if (SIM.ambA) {
+        SIM.ambA.redLight.material.emissiveIntensity = flash ? 3.8 : 0.2;
+        SIM.ambA.blueLight.material.emissiveIntensity = flash ? 0.2 : 3.8;
+        SIM.ambA.sirenPoint.color.setHex(flash ? 0xf43f5e : 0x3b82f6);
+        SIM.ambA.halo.scale.set(haloScale, haloScale, 1);
+
+        const x = SIM.ambA.mesh.position.x;
+
+        if (SIM.ambA.heavyQueue && !SIM.dynamicQueueFlush && x > -24 && SIM.ewLight !== 'GREEN') {
+          requestAxisGreen('EW', 'Fixed 100m Late Trigger');
+        }
+
+        // Roadblock Deadlock logic
+        if (SIM.roadblockActive && !SIM.ambA.bypassing && x > -3.5 && x < 2.5) {
+          SIM.stallTimer += dt;
+          if (SIM.stallTimer >= 4.0 && !SIM.bypassTriggered) {
+            SIM.bypassTriggered = true;
+            SIM.ambA.bypassing = true;
+            SIM.ambA.bypassStep = 0;
+            SIM.bypassPenalty = true;
+            updateFSMBadge('DEADLOCK_BYPASS');
+            SIM.ewLight = 'RED';
+            SIM.nsLight = 'GREEN';
+            SIM.ewRole = 'NON-EMERGENCY';
+            SIM.nsRole = 'RECOVERY';
+            SIM.ewReason = 'Lock released after >4s Deadlock stall. AMB-A rerouted to North Bypass.';
+            SIM.nsReason = 'Cross-traffic released immediately so N-S lane is not starved.';
+            syncSignalLights3D();
+            logEvent('DEADLOCK >4.0s! Released signal lock & rerouting AMB-A via North Bypass (+18s ETA).', 'danger');
+          }
+          return;
+        }
+
+        if (SIM.ambA.bypassing) {
+          const waypoints = [
+            new THREE.Vector3(-12, 0, -15),
+            new THREE.Vector3(16, 0, -15),
+            new THREE.Vector3(28, 0, 3.2),
+            new THREE.Vector3(60, 0, 3.2),
+          ];
+          const wp = waypoints[SIM.ambA.bypassStep];
+          if (wp) {
+            const dir = new THREE.Vector3().subVectors(wp, SIM.ambA.mesh.position);
+            if (dir.length() < 1.2) SIM.ambA.bypassStep++;
+            else {
+              dir.normalize();
+              SIM.ambA.mesh.position.addScaledVector(dir, 14 * dt);
+              SIM.ambA.mesh.rotation.y = Math.atan2(-dir.z, dir.x);
+            }
+          } else {
+            scene.remove(SIM.ambA.mesh);
+            SIM.ambA = null;
+            updateFSMBadge('NORMAL');
+          }
+          return;
+        }
+
+        let blocked = false;
+        if (SIM.ewLight !== 'GREEN' && x < -10.5 && x > -15) blocked = true;
+        SIM.cars.forEach(c => {
+          if (c.axis === 'EW') {
+            const d = c.mesh.position.x - x;
+            if (d > 0 && d < 6.0) blocked = true;
+          }
+        });
+        SIM.ambA.mesh.position.x += (blocked ? 0 : SIM.ambA.speed) * dt;
+
+        if (SIM.ambA.mesh.position.x > 16 && !SIM.ambA.passed) {
+          SIM.ambA.passed = true;
+          if (SIM.triageActive && SIM.ambB && !SIM.ambB.passed) {
+            logEvent('AMB-A cleared junction! Switching priority to AMB-B (Northbound).', 'info');
+            requestAxisGreen('NS', 'Secondary Triage Ambulance');
+          } else if (SIM.fsm === 'PREEMPT') {
+            updateFSMBadge('RECOVERY');
+            SIM.ewLight = 'RED';
+            SIM.nsLight = 'GREEN';
+            SIM.ewRole = 'NON-EMERGENCY';
+            SIM.nsRole = 'RECOVERY';
+            SIM.ewReason = 'AMB-A cleared junction. Returned to NON-EMERGENCY.';
+            SIM.nsReason = `Awarding +${SIM.crossDebt.toFixed(1)}s Recovery Bonus green to flush starved cross-lane.`;
+            SIM.phaseTimer = Math.max(5.0, SIM.crossDebt);
+            syncSignalLights3D();
+            logEvent(`AMB-A cleared! Recovery Mode active (+${SIM.crossDebt.toFixed(1)}s bonus to N-S).`, 'success');
+          }
+        }
+        if (SIM.ambA.mesh.position.x > 62) {
+          scene.remove(SIM.ambA.mesh);
+          SIM.ambA = null;
+        }
+      }
+
+      // AMB-B (Northbound)
+      if (SIM.ambB) {
+        SIM.ambB.redLight.material.emissiveIntensity = flash ? 3.8 : 0.2;
+        SIM.ambB.blueLight.material.emissiveIntensity = flash ? 0.2 : 3.8;
+        SIM.ambB.sirenPoint.color.setHex(flash ? 0xf43f5e : 0x3b82f6);
+        SIM.ambB.halo.scale.set(haloScale, haloScale, 1);
+
+        const z = SIM.ambB.mesh.position.z;
+        let blocked = false;
+        if (SIM.nsLight !== 'GREEN' && z > 10.5 && z < 15) blocked = true;
+        SIM.ambB.mesh.position.z -= (blocked ? 0 : SIM.ambB.speed) * dt;
+
+        if (SIM.ambB.mesh.position.z < -16 && !SIM.ambB.passed) {
+          SIM.ambB.passed = true;
+          if (SIM.triageActive && SIM.ambA && !SIM.ambA.passed) {
+            logEvent('AMB-B cleared junction! Switching priority to AMB-A (Eastbound).', 'info');
+            requestAxisGreen('EW', 'Secondary Triage Ambulance');
+          } else if (SIM.fsm === 'PREEMPT') {
+            updateFSMBadge('RECOVERY');
+            SIM.nsLight = 'RED';
+            SIM.ewLight = 'GREEN';
+            SIM.nsRole = 'NON-EMERGENCY';
+            SIM.ewRole = 'RECOVERY';
+            SIM.nsReason = 'AMB-B cleared junction. Returned to NON-EMERGENCY.';
+            SIM.ewReason = `Awarding +${SIM.crossDebt.toFixed(1)}s Recovery Bonus green to flush starved cross-lane.`;
+            SIM.phaseTimer = Math.max(5.0, SIM.crossDebt);
+            syncSignalLights3D();
+            logEvent('AMB-B cleared! Recovery Mode flushing starved E-W lane.', 'success');
+          }
+        }
+        if (SIM.ambB.mesh.position.z < -62) {
+          scene.remove(SIM.ambB.mesh);
+          SIM.ambB = null;
+        }
+      }
+    }
+
+    function updateCameraSmooth() {
+      if (camState.chaseMode && SIM.ambA) {
+        camState.desiredTarget.copy(SIM.ambA.mesh.position);
+      }
+      camState.theta += (camState.desiredTheta - camState.theta) * 0.08;
+      camState.phi += (camState.desiredPhi - camState.phi) * 0.08;
+      camState.radius += (camState.desiredRadius - camState.radius) * 0.08;
+      camState.target.lerp(camState.desiredTarget, 0.08);
+
+      camera.position.x = camState.target.x + camState.radius * Math.sin(camState.phi) * Math.sin(camState.theta);
+      camera.position.y = camState.target.y + camState.radius * Math.cos(camState.phi);
+      camera.position.z = camState.target.z + camState.radius * Math.sin(camState.phi) * Math.cos(camState.theta);
+      camera.lookAt(camState.target);
+    }
+
+    window.onload = function () {
+      initThree();
+      animate(0);
+    };
+  </script>
+</body>
+</html>
